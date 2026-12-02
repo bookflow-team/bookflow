@@ -47,7 +47,7 @@ The project will be developed as a Minimum Viable Product (MVP) over four two-we
 | FR-01 | User registration and authentication |
 | FR-02 | Role-based authorization |
 | FR-03 | Business registration and administrative approval |
-| FR-04 | Business catalog and service browsing |
+| FR-04 | Signed-in business catalog, search, category filtering, and service browsing |
 | FR-05 | Service creation, editing, and deactivation |
 | FR-06 | Working hours and availability management |
 | FR-07 | Independent capacity configuration per service |
@@ -100,10 +100,18 @@ Rejected, cancelled, and expired bookings release their reserved capacity.
 
 ### Public
 - Home
-- Business Catalog
-- Business Details
 - Login
 - Register
+
+### Signed-in users
+- Business Catalog
+- Business Details
+
+The catalog lists approved businesses with at least one active service. Search matches business names and active service names. Cards show up to three active services, with matching services shown when a service name matches. The detail page shows all active services. An approved business with no active services remains accessible by direct link and shows an empty-state message.
+
+A business owner can assign multiple categories from Barbershops, Hair Salons, Beauty & Skincare, Massage & Spa, Fitness & Personal Training, and Tutoring & Lessons. The catalog UI allows one category filter at a time. “All” clears the category filter and preserves the search. Businesses with no categories can appear in “All”.
+
+Business profile photos are optional HTTPS links. The frontend shows the initial of the business name when there is no photo. Any displayed rating is decorative.
 
 ### Customer
 - Booking
@@ -143,6 +151,7 @@ The MVP does not include:
 - Shared capacity across different services.
 - Multiple businesses per owner account.
 - Customer reviews.
+- Business address display, business photo uploads and server-side image storage, and nearby-business recommendations.
 - Advanced financial analytics.
 - External customer records.
 - Third-party calendar integration.

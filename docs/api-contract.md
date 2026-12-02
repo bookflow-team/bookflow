@@ -165,30 +165,86 @@ Response: `204 No Content`
 
 Returns the current user's ID, email, and role.
 
-## 4. Public Business Endpoints
+## 4. Business Catalog
+
+Catalog routes require a valid session and return `401 Unauthorized` without one.
+
+| Category code | Display label |
+| --- | --- |
+| `BARBERSHOP` | Barbershops |
+| `HAIR_SALON` | Hair Salons |
+| `BEAUTY_SKINCARE` | Beauty & Skincare |
+| `MASSAGE_SPA` | Massage & Spa |
+| `FITNESS` | Fitness & Personal Training |
+| `TUTORING_LESSONS` | Tutoring & Lessons |
+
+Business responses return category codes and `imageUrl` as an HTTPS URL or `null`. The client supplies labels, the initial fallback, and any decorative rating.
 
 ### GET /businesses
 
-**Access:** Public
+**Access:** Authenticated
 
-Returns approved businesses.
+Returns approved businesses with at least one active service. Each business includes up to three active service shortcuts. If one or more active service names match the search, show up to three of those matches. If only the business name matches or there is no search, show the first three active services in the same order as in the detail response.
 
 Query parameters:
-- `search` (optional)
+- `search` (optional, case-insensitive match against business or active service names)
+- `categories` (optional, comma-separated category codes). A business matches any selected code. The catalog UI sends at most one code and omits the parameter for “All”, keeping the search. Without a filter, uncategorized businesses are eligible.
 - `page` (default: 1)
 - `limit` (default: 20)
 
+```json
+{
+  "data": [
+    {
+      "id": "f40cb36a-c432-46b4-8889-87a5232e0395",
+      "name": "Northside Studio",
+      "categories": ["BARBERSHOP", "HAIR_SALON"],
+      "imageUrl": null,
+      "services": [
+        {
+          "id": "4c21f888-ba86-4f66-8697-47523ffa30de",
+          "name": "Haircut",
+          "durationMinutes": 45,
+          "price": "1500.00"
+        }
+      ]
+    }
+  ]
+}
+```
+
 ### GET /businesses/:businessId
 
-**Access:** Public
+**Access:** Authenticated
 
-Returns an approved business's public details.
+Returns an approved business and all of its active services. An approved business without active services returns `200 OK` with `services: []`. The frontend displays “У компании пока нет активных услуг.” Unknown, pending, and rejected businesses return `404 Not Found`.
+
+```json
+{
+  "data": {
+    "id": "f40cb36a-c432-46b4-8889-87a5232e0395",
+    "name": "Northside Studio",
+    "description": "Hair and beard care",
+    "categories": ["BARBERSHOP", "HAIR_SALON"],
+    "imageUrl": null,
+    "services": [
+      {
+        "id": "4c21f888-ba86-4f66-8697-47523ffa30de",
+        "name": "Haircut",
+        "description": "Haircut with consultation",
+        "durationMinutes": 45,
+        "price": "1500.00"
+      }
+    ]
+  }
+}
+```
 
 ### GET /businesses/:businessId/services
 
-**Access:** Public
+**Access:** Authenticated
 
-Returns active services belonging to an approved business.
+Returns the active services of an approved business and follows the same visibility rules as the detail route. The catalog detail screen uses the services embedded in the business detail response.
 
 ### GET /services/:serviceId/availability
 
@@ -307,13 +363,17 @@ Request:
 {
   "name": "Example Salon",
   "description": "Hair and beauty services",
-  "timezone": "Europe/Moscow"
+  "timezone": "Europe/Moscow",
+  "categories": ["HAIR_SALON", "BEAUTY_SKINCARE"],
+  "imageUrl": "https://example.com/salon.jpg"
 }
 ```
 
 Response: `201 Created`
 
 Initial approval status: `PENDING`.
+
+`categories` is optional and defaults to `[]`. Unknown or duplicate codes return `422 Unprocessable Entity`. Category codes are returned in the order listed in the catalog contract. `imageUrl` is optional and accepts `null` or an HTTPS URL up to 2048 characters.
 
 ### GET /owner/business
 
@@ -326,6 +386,8 @@ Returns the authenticated owner's business and approval status.
 **Access:** BUSINESS_OWNER
 
 Updates permitted business profile fields.
+
+If present, `categories` replaces the entire list, including when it is `[]`. Omitting it retains the existing categories. Setting `imageUrl` to `null` removes the photo. Omitting it retains the existing URL.
 
 ### POST /owner/services
 
