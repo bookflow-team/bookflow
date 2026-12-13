@@ -477,6 +477,14 @@ Request:
 }
 ```
 
+Both timestamps must include an explicit UTC offset or `Z`, and `endAt` must be later than `startAt`. A `CLOSED` exception takes precedence over an overlapping `OPEN` exception.
+
+### PUT /owner/exceptions/:exceptionId
+
+**Access:** Owning BUSINESS_OWNER
+
+Replaces the exception's time range and type using the complete `POST` request body. Returns `200` with the updated exception in `data` and preserves its ID. Returns `404` for an unknown exception or one owned by another business, and `422` for invalid input.
+
 ### DELETE /owner/exceptions/:exceptionId
 
 **Access:** Owning BUSINESS_OWNER
