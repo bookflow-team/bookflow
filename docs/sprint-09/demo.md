@@ -169,7 +169,20 @@ sequenceDiagram
 
 ## 6. Verification record
 
-The revised candidate passed 6 booking and demo tests plus 14 schedule and exception tests. The browser cases covered touch at 390 × 844 and mouse at 1440 × 900. [Mohamed’s earlier verification](https://github.com/bookflow-team/bookflow/issues/53#issuecomment-7863156373) applies to the preceding candidate. On Windows the database, migrations and API started with restored dependencies. A full clean Windows rehearsal remains unconfirmed.
+### Mohamed’s follow-up for #53 · 19 December 2026
+
+Mohamed reported the following results to the team for frontend PR #44 `b9627b0` and backend main `fec561b` after backend PR #39. These results supersede the earlier candidate for #54 and #87.
+
+- Frontend build and lint passed. Backend type checking, 33/33 suites and 314/314 tests passed.
+- `node tests/demo-booking.mjs --verify` passed approval, confirmed cancellation, withdrawal, rejection, history and capacity release. The three slots returned to 1/1/1.
+- API and role checks returned the expected 401/403 responses. Pending companies stayed hidden and approved companies were visible.
+- In headless Chromium at 1440 px, Mohamed selected 09:00 and submitted a PENDING request. At 390 px he selected 10:00. He reported no horizontal overflow or console errors.
+
+Mohamed used headless Chromium locally without Playwright. His direct Figma comparison remains pending. After PR #44 merges, record both main revisions, repeat the demo verification on an isolated database and check booking selection at both widths before final sign-off.
+
+### Automated and local evidence
+
+The revised candidate passed 6 booking and demo tests plus 14 schedule and exception tests. The browser cases covered touch at 390 × 844 and mouse at 1440 × 900. On Windows the database, migrations and API started with restored dependencies. A full clean Windows rehearsal remains unconfirmed.
 
 [Clean full-stack run](https://github.com/bookflow-team/bookflow-frontend/actions/runs/50464075413) — the Sprint 7 booking job checks out both repositories, installs locked dependencies, builds the UI and migrates an isolated PostgreSQL 16 database. It starts the API and Vite, then runs the catalog tests and the three-role demo with the admin seed. The runner uses a PostgreSQL service container and injected environment variables in place of Windows Docker Desktop and a local .env file.
 
