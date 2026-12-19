@@ -1,6 +1,10 @@
 # bookflow
 Web application for appointment booking and management
 
+## Sprint 9 delivery
+
+Use the [demo and setup guide](docs/sprint-09/demo.md) for the current split frontend and backend repositories. It includes a PowerShell setup, role walkthrough, API and database diagrams, and verification links. The Compose instructions below refer to the stack in this repository. Run only one stack at a time.
+
 ## Local development with Docker Compose
 
 Install Docker Desktop or Docker Engine with Docker Compose 2.22 or later.
