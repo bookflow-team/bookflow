@@ -10,6 +10,7 @@ Use Git with access to the team repositories, Node.js 24 and npm, Bun on PATH, D
 git clone https://github.com/bookflow-team/bookflow-backend.git
 git clone https://github.com/bookflow-team/bookflow-frontend.git
 Set-Location bookflow-backend
+git switch --detach fec561b53fbfa2ff2facb7af438a6166f543451b
 git rev-parse HEAD
 Copy-Item .env.example .env
 ```
@@ -20,6 +21,9 @@ In the new backend .env, set a private URL-safe local password in POSTGRES_PASSW
 
 ```powershell
 bun install --frozen-lockfile
+if ($LASTEXITCODE -ne 0) { throw 'Backend install failed' }
+bun -e "import { migrate } from 'drizzle-orm/postgres-js/migrator'; import { z } from 'zod'; console.log(typeof migrate, typeof z.object)"
+if ($LASTEXITCODE -ne 0) { throw 'Incomplete Bun install. Check the troubleshooting note below.' }
 docker compose up -d --wait db
 docker compose ps db
 bun run db:migrate
@@ -35,10 +39,14 @@ try {
 bun run dev
 ```
 
+**Windows troubleshooting.** The import check must print `function function`. If Bun reports success but the package folders are empty, run `bun install --frozen-lockfile --force --backend=copyfile` and repeat the import check before migrating. If the administrator already exists, the seed does not reset its password. Use the existing credentials in the demo terminal.
+
 **Terminal B** — start in the parent directory containing both clones.
 
 ```powershell
 Set-Location bookflow-frontend
+git fetch origin refs/pull/44/head
+git switch --detach b9627b06e2eff01a8f1017043bd3bd0e41480e43
 git rev-parse HEAD
 npm.cmd ci
 npm.cmd run build
@@ -46,7 +54,7 @@ npm.cmd run lint
 npm.cmd run dev -- --host 127.0.0.1 --strictPort
 ```
 
-For the candidate UI before [frontend PR 44](https://github.com/bookflow-team/bookflow-frontend/pull/44) merges, run `git switch --detach a582cbe5d6bcb72b98d7cef69229e9ae4fe4fd83` in the clean frontend clone before npm ci. Otherwise use the merged main. Record both checkout hashes.
+These commands pin the reviewed [frontend PR 44](https://github.com/bookflow-team/bookflow-frontend/pull/44) and the backend used in its live API test. Record both checkout hashes. For normal development return to your branch after the rehearsal.
 
 **Terminal C** — check API, database connectivity and the Vite proxy before signing in.
 
@@ -63,7 +71,7 @@ Open [BookFlow](http://localhost:5173). If the API fails, check db health and DA
 
 ### Automated setup or rehearsal
 
-With the stack running, open a fresh PowerShell terminal in the frontend clone at the revision above. The [demo script](https://github.com/bookflow-team/bookflow-frontend/blob/a582cbe5d6bcb72b98d7cef69229e9ae4fe4fd83/tests/demo-booking.mjs) uses only Node 24 and the local API through Vite. Run it on a disposable local database. Use the administrator password from Terminal A and a different temporary password for the two demo users. Each run creates new records. Use the printed emails and business URL, not the manual examples below.
+With the stack running, open a fresh PowerShell terminal in the frontend clone at the revision above. The [demo script](https://github.com/bookflow-team/bookflow-frontend/blob/b9627b06e2eff01a8f1017043bd3bd0e41480e43/tests/demo-booking.mjs) uses only Node 24 and the local API through Vite. Run it on a disposable local database. Use the administrator password from Terminal A and a different temporary password for the two demo users. Each run creates new records. Use the printed emails and business URL, not the manual examples below.
 
 ```powershell
 $env:ADMIN_EMAIL = 'admin-demo@example.test'
@@ -161,9 +169,11 @@ sequenceDiagram
 
 ## 6. Verification record
 
-[Clean full-stack run](https://github.com/bookflow-team/bookflow-frontend/actions/runs/50432515572) — the Sprint 7 booking job checks out both repositories, installs locked dependencies, builds the UI and migrates an isolated PostgreSQL 16 database. It starts the API and Vite, then runs the catalog tests and the three-role demo with the admin seed. The runner uses a PostgreSQL service container and injected environment variables in place of Windows Docker Desktop and a local .env file.
+The revised candidate passed 6 booking and demo tests plus 14 schedule and exception tests. The browser cases covered touch at 390 × 844 and mouse at 1440 × 900. [Mohamed’s earlier verification](https://github.com/bookflow-team/bookflow/issues/53#issuecomment-7863156373) applies to the preceding candidate. On Windows the database, migrations and API started with restored dependencies. A full clean Windows rehearsal remains unconfirmed.
+
+[Clean full-stack run](https://github.com/bookflow-team/bookflow-frontend/actions/runs/50464075413) — the Sprint 7 booking job checks out both repositories, installs locked dependencies, builds the UI and migrates an isolated PostgreSQL 16 database. It starts the API and Vite, then runs the catalog tests and the three-role demo with the admin seed. The runner uses a PostgreSQL service container and injected environment variables in place of Windows Docker Desktop and a local .env file.
 
 - [Integrated lifecycle report](../sprint-08/booking-lifecycle/README.md) and [PR 89](https://github.com/bookflow-team/bookflow/pull/89) document prior role, concurrency, expiry and database checks. These are team results from Sprint 8.
 - [Sprint 9 frontend candidate](https://github.com/bookflow-team/bookflow-frontend/pull/44/checks) — inspect the owner, customer and live booking jobs. CI uses fresh checkouts and disposable PostgreSQL with workflow-specific backend revisions. This differs from a local Docker Desktop rehearsal.
-- [UI evidence](https://github.com/bookflow-team/bookflow-frontend/tree/a582cbe5d6bcb72b98d7cef69229e9ae4fe4fd83/docs/sprint9) — 14 client browser cases passed locally with mocked responses, including expired availability, capacity and a mismatched response. Visual comparison with the restricted Figma file remains open.
+- [UI evidence](https://github.com/bookflow-team/bookflow-frontend/tree/b9627b06e2eff01a8f1017043bd3bd0e41480e43/docs/sprint9) — 14 client browser cases passed locally with mocked responses, including expired availability, capacity and a mismatched response. The customer UI was compared with the desktop and mobile Figma screenshots supplied by Nikita. The separate booking screen and mobile history filters were updated. Formal follow-up review is pending.
 - Record final environment, checkout hashes, health results and any deviations in [delivery tracking](https://github.com/bookflow-team/bookflow/issues/87). Track the separate final MVP review in [issue 53](https://github.com/bookflow-team/bookflow/issues/53).
