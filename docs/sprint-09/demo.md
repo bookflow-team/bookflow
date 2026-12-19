@@ -46,7 +46,7 @@ npm.cmd run lint
 npm.cmd run dev -- --host 127.0.0.1 --strictPort
 ```
 
-For the candidate UI before [frontend PR 44](https://github.com/bookflow-team/bookflow-frontend/pull/44) merges, run `git switch --detach 48f548ef620ba1d419321cd4af3690b8c46f88d6` in the clean frontend clone before npm ci. Otherwise use the merged main. Record both checkout hashes.
+For the candidate UI before [frontend PR 44](https://github.com/bookflow-team/bookflow-frontend/pull/44) merges, run `git switch --detach a582cbe5d6bcb72b98d7cef69229e9ae4fe4fd83` in the clean frontend clone before npm ci. Otherwise use the merged main. Record both checkout hashes.
 
 **Terminal C** — check API, database connectivity and the Vite proxy before signing in.
 
@@ -60,6 +60,26 @@ foreach ($url in 'http://127.0.0.1:8000/health','http://localhost:5173/api/v1/he
 Open [BookFlow](http://localhost:5173). If the API fails, check db health and DATABASE_URL first. If only the proxy fails, check the Vite and API ports. For login loops use localhost consistently in the browser. Stop both dev servers with Ctrl+C and run `docker compose stop db` from the backend to preserve the data.
 
 ## 2. Prepare the demonstration
+
+### Automated setup or rehearsal
+
+With the stack running, open a fresh PowerShell terminal in the frontend clone at the revision above. The [demo script](https://github.com/bookflow-team/bookflow-frontend/blob/a582cbe5d6bcb72b98d7cef69229e9ae4fe4fd83/tests/demo-booking.mjs) uses only Node 24 and the local API through Vite. Run it on a disposable local database. Use the administrator password from Terminal A and a different temporary password for the two demo users. Each run creates new records. Use the printed emails and business URL, not the manual examples below.
+
+```powershell
+$env:ADMIN_EMAIL = 'admin-demo@example.test'
+try {
+  $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Seeded admin password' -AsSecureString)).Password
+  $env:BOOKFLOW_DEMO_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Temporary customer and owner password, 12+ characters' -AsSecureString)).Password
+  node tests/demo-booking.mjs --verify
+  if ($LASTEXITCODE -ne 0) { throw 'Demo verification failed' }
+} finally {
+  Remove-Item Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD, Env:BOOKFLOW_DEMO_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+Expect the verification message for approval, cancellation, withdrawal, rejection and capacity release. For a live presentation with an empty booking history, omit `--verify`. The accounts, approved company, service and schedule are still created. In this mode, show the existing approval in the administrator history at minute zero. Use the manual route if you want to perform the approval on stage.
+
+### Manual alternative
 
 1. Register owner-demo@example.test as BUSINESS_OWNER and client-demo@example.test as CUSTOMER with distinct local passwords. Use fresh email aliases for a repeated run.
 2. As the owner submit **Студия Север**, category BARBERSHOP, timezone Asia/Krasnoyarsk. As the seeded administrator open /admin, inspect the pending application and approve it.
@@ -141,7 +161,9 @@ sequenceDiagram
 
 ## 6. Verification record
 
+[Clean full-stack run](https://github.com/bookflow-team/bookflow-frontend/actions/runs/50432515572) — the Sprint 7 booking job checks out both repositories, installs locked dependencies, builds the UI and migrates an isolated PostgreSQL 16 database. It starts the API and Vite, then runs the catalog tests and the three-role demo with the admin seed. The runner uses a PostgreSQL service container and injected environment variables in place of Windows Docker Desktop and a local .env file.
+
 - [Integrated lifecycle report](../sprint-08/booking-lifecycle/README.md) and [PR 89](https://github.com/bookflow-team/bookflow/pull/89) document prior role, concurrency, expiry and database checks. These are team results from Sprint 8.
 - [Sprint 9 frontend candidate](https://github.com/bookflow-team/bookflow-frontend/pull/44/checks) — inspect the owner, customer and live booking jobs. CI uses fresh checkouts and disposable PostgreSQL with workflow-specific backend revisions. This differs from a local Docker Desktop rehearsal.
-- [UI evidence](https://github.com/bookflow-team/bookflow-frontend/tree/48f548ef620ba1d419321cd4af3690b8c46f88d6/docs/sprint9) — 14 client browser cases passed locally with mocked responses, including expired availability, capacity and a mismatched response. Visual comparison with the restricted Figma file remains open.
+- [UI evidence](https://github.com/bookflow-team/bookflow-frontend/tree/a582cbe5d6bcb72b98d7cef69229e9ae4fe4fd83/docs/sprint9) — 14 client browser cases passed locally with mocked responses, including expired availability, capacity and a mismatched response. Visual comparison with the restricted Figma file remains open.
 - Record final environment, checkout hashes, health results and any deviations in [delivery tracking](https://github.com/bookflow-team/bookflow/issues/87). Track the separate final MVP review in [issue 53](https://github.com/bookflow-team/bookflow/issues/53).
